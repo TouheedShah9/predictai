@@ -4,4 +4,6 @@ __pycache__/
 .env
 data/*.mat
 data/*.csv
+data/mafaulda/
 .ipynb_checkpoints/
+*.zip
