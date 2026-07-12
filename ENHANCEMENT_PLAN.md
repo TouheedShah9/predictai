@@ -13,11 +13,29 @@ flag when we reach the phase where an item below should be implemented.
 - [x] Noise-robustness stress test: synthetic Gaussian noise injected into
       real signals, measured accuracy degradation honestly (found cliff-
       edge failure at SNR=-5dB, mitigated via noise-augmented training)
+- [x] Feature-importance audit (permutation importance): DONE (Phase 6).
+      Honest finding: model relies on RMS/spectral_energy (0.059, 0.020),
+      NOT kurtosis (0.000) -- despite kurtosis being our most physics-
+      validated feature. Documented in LIMITATIONS.md.
+- [x] Legacy rule-based baseline comparison: DONE (Phase 6). Simple
+      kurtosis rule = 75.5% accuracy vs full ML pipeline = 100% -- real
+      +24.5pp value-add, documented in LIMITATIONS.md.
 
-### At Phase 5 (Anomaly Detection) - IN PROGRESS
-- [ ] Latent-space visualization: PCA or t-SNE projection of the
-      autoencoder's compressed representation (deferred in favor of items
-      below, which were judged higher-value)
+### At Phase 5 (Anomaly Detection) - DONE
+- [x] Cross-dataset anomaly detection: fed MaFaulDa fault segments through
+      CWRU-trained autoencoder -- 100% detection rate
+- [x] ROC/AUC curve: AUC = 1.0000
+- [x] Latent-space visualization: clean, non-overlapping clusters by fault
+      type, learned with zero label supervision
+- [ ] Per-feature reconstruction error breakdown: deferred in favor of
+      cross-dataset test (judged higher value); not completed
+
+### At Phase 6 (Explainability + Uncertainty) - DONE
+- [x] Per-prediction SHAP explanation (master plan core requirement)
+- [x] Ensemble-variance confidence scoring (bug found and fixed: individual
+      tree predictions needed decoding through clf.classes_ before
+      comparison -- initial run incorrectly showed 0% confidence for
+      every prediction due to this bug)
 
 ### At Phase 7 (Backend API) / Phase A4 (LLM Copilot, pulled forward)
 - [ ] Free local LLM maintenance report generator using a small open-source
@@ -27,25 +45,6 @@ flag when we reach the phase where an item below should be implemented.
 ### At Phase 8 (Frontend Dashboard)
 - [ ] Simulated live-streaming feed: replay real CWRU segments as if
       arriving in real-time via WebSockets
-
-## Additional "International-Level" Enhancements (added mid-Phase 5)
-
-### At Phase 5 (Anomaly Detection) - IN PROGRESS, continue here next
-- [ ] Per-feature reconstruction error breakdown (which feature drove an
-      anomaly flag -- real explainability, foreshadows Phase 6)
-- [ ] ROC/AUC curve (replace single arbitrary threshold with full,
-      rigorous threshold-independent evaluation)
-- [ ] Cross-dataset anomaly detection: feed MaFaulDa fault segments (never
-      conceptually seen) through our CWRU-trained autoencoder -- true
-      generalization test for unsupervised detection
-
-### At Phase 3 (Classification) - revisit after Phase 5 items above
-- [ ] Feature-importance audit (permutation importance): confirm the
-      classifier actually relies on kurtosis/spectral energy, the features
-      we independently physics-validated in Phase 2's envelope analysis
-- [ ] Legacy rule-based baseline comparison: does our ML pipeline actually
-      outperform a simple "kurtosis > threshold" rule a real plant might
-      already use?
 
 ### At Phase 9 (Documentation) - can draft earlier once results exist
 - [ ] Model Card (industry-standard responsible-AI documentation): reusing

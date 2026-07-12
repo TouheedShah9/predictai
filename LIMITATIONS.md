@@ -20,8 +20,6 @@
 - Practical implication: this system requires a minimum sensor signal
   quality (~SNR > 0dB) to be trusted. Below that, predictions should not
   be relied upon without a confidence/uncertainty safeguard (see Phase 6).
-- This finding is the direct motivation for why uncertainty estimation
-  (Phase 6) is treated as core, not optional, in this project.
 
 ## Generalization Scope (Phase 3)
 - Held-out load (3 HP) differs from training loads by only ~4% RPM change
@@ -47,6 +45,7 @@ Practical implication: this system is reliable for interpolation (predicting
 within a previously-observed operating range) but should not be trusted to
 extrapolate confidently to operating speeds outside its training data without
 retraining or explicit uncertainty flagging (see Phase 6).
+
 ## Mechanism Behind Catastrophic Noise Failure (Phase 3, investigated)
 Root cause identified via feature-level comparison (clean vs SNR=-5dB):
 - Kurtosis (our primary fault-discriminating feature) collapses toward zero
@@ -115,3 +114,43 @@ may be insufficient for the model to learn severity-invariant patterns), or
 (b) a fundamentally different feature set / model architecture designed for
 severity invariance. This is flagged as a priority item for anyone
 extending this project, not a solved problem.
+
+## Phase 5 - Anomaly Detection Results
+- Autoencoder trained exclusively on healthy data (never saw ANY fault type)
+- True positive rate on unseen faults: 100%
+- False positive rate on held-out healthy data: 2.67%
+- AUC (threshold-independent): 1.0000
+- Cross-dataset validation: fed MaFaulDa fault segments (different machine,
+  sensors, sampling rate) through the CWRU-trained autoencoder using CWRU's
+  own healthy-data scaler. Result: 100% detection rate across all 3
+  MaFaulDa fault types tested. This is stronger generalization evidence
+  than the Phase 3/4 classifier showed, suggesting unsupervised anomaly
+  detection generalizes better across datasets than supervised
+  classification for this problem.
+- Latent space (2D bottleneck) shows clean, non-overlapping clusters for
+  Healthy/Ball/Inner Race/Outer Race, despite the model never seeing labels
+  during training -- the compressed representation naturally separates by
+  underlying physical fault type.
+
+## Phase 6 - Feature Importance vs Physics Validation (honest finding)
+SHAP and permutation importance both agree: the classifier relies primarily
+on RMS and spectral_energy (permutation importance 0.059 and 0.020), NOT on
+kurtosis (0.000 independent contribution), despite kurtosis being the
+feature we most rigorously physics-validated in Phase 2 (proven via envelope
+analysis to match real BPFO/BPFI/BSF frequencies within 0.31-1.32 Hz).
+
+Likely explanation: RMS and spectral_energy are strongly correlated with
+fault severity and already capture most of the discriminative signal,
+making kurtosis's contribution redundant once those features are present
+(not that kurtosis is physically meaningless -- just not independently
+necessary for THIS classifier once stronger correlated features exist).
+
+This is reported honestly rather than assumed: physical validation of a
+feature (Phase 2) does not guarantee that feature will be the one a
+downstream model relies on most.
+
+## Phase 6 - Legacy Baseline Comparison
+Simple kurtosis-threshold rule (no ML): 75.5% accuracy
+Full ML pipeline (Random Forest): 100% accuracy
+Real, quantified value-add of the ML approach: +24.5 percentage points
+over a basic rule a plant might already use.
