@@ -4,3 +4,7 @@ pandas
 matplotlib
 scikit-learn
 shap
+fastapi
+uvicorn
+pytest
+httpx
