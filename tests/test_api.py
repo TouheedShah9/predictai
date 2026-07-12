@@ -39,7 +39,6 @@ def test_predict_returns_valid_structure():
 
 
 def test_predict_classifies_outer_race_fault_correctly():
-    # Values resembling a real Outer Race Fault reading from Phase 2 data
     payload = {
         "rms": 0.58,
         "kurtosis": 4.6,
@@ -53,7 +52,6 @@ def test_predict_classifies_outer_race_fault_correctly():
 
 
 def test_predict_classifies_normal_correctly():
-    # Values resembling a real Normal (healthy) reading from Phase 2 data
     payload = {
         "rms": 0.066,
         "kurtosis": -0.05,
@@ -67,9 +65,9 @@ def test_predict_classifies_normal_correctly():
 
 
 def test_predict_rejects_missing_fields():
-    payload = {"rms": 0.5}  # missing required fields
+    payload = {"rms": 0.5}
     response = client.post("/predict", json=payload)
-    assert response.status_code == 422  # FastAPI validation error
+    assert response.status_code == 422
 
 
 def test_predict_anomaly_detection_present():
@@ -87,3 +85,19 @@ def test_predict_anomaly_detection_present():
     assert "threshold" in anomaly
     assert "is_anomaly" in anomaly
     assert isinstance(anomaly["is_anomaly"], bool)
+
+
+def test_predict_with_report_endpoint():
+    payload = {
+        "rms": 0.58,
+        "kurtosis": 4.6,
+        "skewness": 0.05,
+        "crest_factor": 5.4,
+        "spectral_energy": 2000000000
+    }
+    response = client.post("/predict_with_report", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert "maintenance_report" in data
+    assert isinstance(data["maintenance_report"], str)
+    assert len(data["maintenance_report"]) > 0

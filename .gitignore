@@ -7,3 +7,5 @@ data/*.csv
 data/mafaulda/
 .ipynb_checkpoints/
 *.zip
+ollama/
+ollama_models/

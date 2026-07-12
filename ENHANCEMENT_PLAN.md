@@ -37,10 +37,17 @@ flag when we reach the phase where an item below should be implemented.
       comparison -- initial run incorrectly showed 0% confidence for
       every prediction due to this bug)
 
-### At Phase 7 (Backend API) / Phase A4 (LLM Copilot, pulled forward)
-- [ ] Free local LLM maintenance report generator using a small open-source
-      model (e.g. via Ollama, Phi-3-mini or Llama 3.2 1B) running on CPU --
-      zero cost alternative to the paid Anthropic API path
+### At Phase 7 (Backend API) / Phase A4 (LLM Copilot, pulled forward) - DONE (template path)
+- [x] Attempted local LLM (Ollama + Phi-3-mini) for maintenance report
+      generation. Download failed repeatedly due to unstable connection
+      (TLS handshake timeouts, stalled transfers, restarted from 0% after
+      partial progress). Per master plan rule 8, fell back to the
+      template-based report generator instead -- zero cost, zero download
+      risk, always available. Fallback tested and confirmed working,
+      producing grounded, sensible reports from structured prediction
+      output. Both paths (LLM + template fallback) are coded in
+      src/llm_copilot.py; the LLM path can be revisited later if a more
+      stable connection becomes available.
 
 ### At Phase 8 (Frontend Dashboard)
 - [ ] Simulated live-streaming feed: replay real CWRU segments as if

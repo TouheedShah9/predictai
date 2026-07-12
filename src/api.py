@@ -8,6 +8,7 @@ import joblib
 import shap
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+from llm_copilot import generate_maintenance_report
 
 app = FastAPI(title="PredictAI API", description="Bearing fault prediction, explanation, confidence, and anomaly detection")
 
@@ -96,3 +97,11 @@ def predict(input: FeatureInput):
             "is_anomaly": is_anomaly
         }
     }
+
+
+@app.post("/predict_with_report")
+def predict_with_report(input: FeatureInput):
+    result = predict(input)
+    report = generate_maintenance_report(result)
+    result["maintenance_report"] = report
+    return result
